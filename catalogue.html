@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Book Catalogue - Campus Library Desk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Book Catalogue</h1>
+    <p class="subtitle">
+      Browse available books.
+      {% if user_role == "student" %}
+        Currently holding <strong>{{ active_loan_count }} / 3</strong> books (7-day loan period).
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Book ID</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Copies Available</th>
+        {% if user_role == "student" %}
+          <th>Action</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td><code>{{ book.book_id }}</code></td>
+        <td><strong>{{ book.title }}</strong></td>
+        <td>{{ book.author }}</td>
+        <td>
+          {% if book.copies_available == 0 %}
+            <span class="badge badge-danger">Not available</span>
+          {% else %}
+            <span class="badge badge-success">{{ book.copies_available }}</span>
+          {% endif %}
+        </td>
+        {% if user_role == "student" %}
+        <td>
+          {% if book.book_id in held_book_ids %}
+            <span class="muted-text">Already issued</span>
+          {% elif book.copies_available == 0 %}
+            <span class="muted-text">Unavailable</span>
+          {% elif active_loan_count >= 3 %}
+            <span class="muted-text">Max limit reached</span>
+          {% else %}
+            <form action="{% url 'issue_book' book.book_id %}" method="post" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm">Issue Book</button>
+            </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

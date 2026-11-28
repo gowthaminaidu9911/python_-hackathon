@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Librarian Dashboard - Campus Library Desk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Librarian Dashboard</h1>
+    <p class="subtitle">Overview of all currently issued books across students.</p>
+  </div>
+  <a href="{% url 'catalogue' %}" class="btn btn-outline">View Catalogue</a>
+</div>
+
+<div class="stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Total Active Issues</span>
+    <span class="stat-value">{{ issued_books|length }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Overdue Books</span>
+    <span class="stat-value stat-danger">{{ overdue_count }}</span>
+  </div>
+</div>
+
+<div class="card table-card section-gap">
+  <h2>All Issued Books</h2>
+  {% if issued_books %}
+  <table>
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Book ID</th>
+        <th>Title</th>
+        <th>Issue Date</th>
+        <th>Due Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in issued_books %}
+      <tr class="{% if item.is_overdue %}row-overdue{% endif %}">
+        <td><strong>{{ item.student_name }}</strong> <span class="muted-text">({{ item.username }})</span></td>
+        <td><code>{{ item.book_id }}</code></td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.issue_date }}</td>
+        <td>{{ item.due_date }}</td>
+        <td>
+          {% if item.is_overdue %}
+            <span class="badge badge-danger">Overdue</span>
+          {% else %}
+            <span class="badge badge-success">Active</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty-state">No books are currently issued.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Campus Library Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-icon">📚</span>
+        <span class="brand-name">Campus Library Desk</span>
+      </div>
+      {% if user.is_authenticated %}
+      <nav class="nav-links">
+        <a href="{% url 'catalogue' %}" class="nav-link">Book Catalogue</a>
+        {% if user.library_profile.role == "student" %}
+          <a href="{% url 'student_dashboard' %}" class="nav-link">Student Dashboard</a>
+        {% elif user.library_profile.role == "librarian" %}
+          <a href="{% url 'librarian_dashboard' %}" class="nav-link">Librarian Dashboard</a>
+        {% endif %}
+        <span class="user-pill">
+          {{ user.get_full_name|default:user.username }} ({{ user.library_profile.role|title }})
+        </span>
+        <form action="{% url 'logout' %}" method="post" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% if messages %}
+      <div class="flash-list">
+        {% for message in messages %}
+          <div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Campus Library Desk &middot; Django Automated Register &amp; Fine Management
+    </div>
+  </footer>
+</body>
+</html>

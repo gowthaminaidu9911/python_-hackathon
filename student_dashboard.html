@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - Campus Library Desk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Student Dashboard</h1>
+    <p class="subtitle">Manage your issued books and return them by entering the return date. Late fine: Rs. 2/day (max Rs. 50/book).</p>
+  </div>
+  <a href="{% url 'catalogue' %}" class="btn btn-outline">Browse Catalogue</a>
+</div>
+
+<div class="card table-card">
+  <h2>Currently Held Books ({{ held_books|length }} / 3)</h2>
+  {% if held_books %}
+  <table>
+    <thead>
+      <tr>
+        <th>Book ID</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Issue Date</th>
+        <th>Due Date</th>
+        <th>Status</th>
+        <th>Return Book</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in held_books %}
+      <tr class="{% if book.is_overdue %}row-overdue{% endif %}">
+        <td><code>{{ book.book_id }}</code></td>
+        <td><strong>{{ book.title }}</strong></td>
+        <td>{{ book.author }}</td>
+        <td>{{ book.issue_date }}</td>
+        <td>{{ book.due_date }}</td>
+        <td>
+          {% if book.is_overdue %}
+            <span class="badge badge-danger">Overdue (Est. Fine: Rs. {{ book.estimated_fine }})</span>
+          {% else %}
+            <span class="badge badge-success">On Time</span>
+          {% endif %}
+        </td>
+        <td>
+          <form action="{% url 'return_book' book.id %}" method="post" class="return-form">
+            {% csrf_token %}
+            <input
+              type="date"
+              name="return_date"
+              value="{{ today_iso }}"
+              min="{{ book.issue_date }}"
+              required
+              aria-label="Return date for {{ book.title }}"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Return</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty-state">You currently have no books issued. Visit the <a href="{% url 'catalogue' %}">Book Catalogue</a> to borrow one.</p>
+  {% endif %}
+</div>
+
+<div class="card table-card section-gap">
+  <h2>Returned Books History</h2>
+  {% if history_books %}
+  <table>
+    <thead>
+      <tr>
+        <th>Book ID</th>
+        <th>Title</th>
+        <th>Issue Date</th>
+        <th>Due Date</th>
+        <th>Return Date</th>
+        <th>Fine Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in history_books %}
+      <tr>
+        <td><code>{{ item.book.book_id }}</code></td>
+        <td>{{ item.book.title }}</td>
+        <td>{{ item.issue_date|date:"Y-m-d" }}</td>
+        <td>{{ item.due_date|date:"Y-m-d" }}</td>
+        <td>{{ item.return_date|date:"Y-m-d" }}</td>
+        <td>
+          {% if item.fine_rs > 0 %}
+            <span class="badge badge-warning">Rs. {{ item.fine_rs }}</span>
+          {% else %}
+            <span class="badge badge-success">Rs. 0</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty-state">No returned books yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

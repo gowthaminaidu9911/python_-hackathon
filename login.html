@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Login - Campus Library Desk{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <h1>Library Login</h1>
+    <p class="subtitle">Sign in as a student or librarian to access the library desk.</p>
+
+    {% if is_blocked %}
+      <div class="alert-box alert-danger">
+        <strong>Account / Session Blocked:</strong> Too many failed login attempts (3 maximum).
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Enter username"
+          required
+          {% if is_blocked %}disabled{% endif %}
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter password"
+          required
+          {% if is_blocked %}disabled{% endif %}
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" {% if is_blocked %}disabled{% endif %}>
+        Login
+      </button>
+    </form>
+
+    <div class="demo-credentials">
+      <p style="margin-bottom: 10px;">New student? <a href="{% url 'register' %}"><strong>Register a new student account</strong></a></p>
+      <h3>Demo Accounts</h3>
+      <ul>
+        <li><strong>Librarian:</strong> <code>librarian</code> / <code>lib123</code></li>
+        <li><strong>Student 1:</strong> <code>student1</code> / <code>stu123</code></li>
+        <li><strong>Student 2:</strong> <code>student2</code> / <code>stu123</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}
